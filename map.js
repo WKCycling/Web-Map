@@ -5,7 +5,7 @@ var map = L.map('map', {
     minZoom: 8,
     doubleClickZoom: false,
     attributionControl: false
-}).setView([49.8, -117.9], 9);
+}).setView([49.3162, -117.6636], 9);
 
 // Location selector position
 L.control.scale({ position: 'bottomright', metric: true, imperial: false, maxWidth: 200 }).addTo(map);
