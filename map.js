@@ -53,16 +53,14 @@ var priorityImprovementsFeatures = [];
 
 // ── Basemaps & terrain ───────────────────────────────────────────────
 
-var cartoDB = L.tileLayer("https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png", {
-    attribution: '<a href="https://cartodb.com/basemaps/">Map tiles by CartoDB, under CC BY 3.0. Data by OpenStreetMap, under ODbL.</a>'
+var osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
 }).addTo(map);
 
-var esri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
-});
-
-var hillshadeLayer = L.tileLayer("hillshade_tiles/{z}/{x}/{y}.png", {
-    pane: 'terrainPane', maxZoom: 14, minZoom: 8, opacity: 0.7
+var hillshadeLayer = L.tileLayer("https://api.maptiler.com/tiles/hillshade/{z}/{x}/{y}.webp?key=MjRuIt3YXiPwNbQiRoht", {
+    pane: 'terrainPane', minZoom: 8, maxZoom: 14, maxNativeZoom: 12, opacity: 0.7,
+    attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>'
 }).addTo(map);
 
 var contoursLayer = L.vectorGrid.protobuf('https://api.maptiler.com/tiles/contours-v2/{z}/{x}/{y}.pbf?key=MjRuIt3YXiPwNbQiRoht', {
@@ -498,58 +496,48 @@ var LegendContainer = L.Control.extend({
 new LegendContainer().addTo(map);
 
 var treeControl = L.control.layers.tree(
-    {
-        label: '<b>Base Maps</b>',
-        children: [
-            { label: 'CartoDB', layer: cartoDB },
-            { label: 'Imagery', layer: esri }
-        ]
-    },
-    {
-        label: '<b>Overlays</b>',
-        selectAllCheckbox: true,
-        children: [
-            {
-                label: '<b>Terrain Overlays</b>', selectAllCheckbox: false,
-                children: [
-                    { label: createLegendIcon("hillshade.png", "Hillshade"), layer: hillshadeLayer },
-                    { label: createLegendIcon("contours.png", "Contours"),   layer: contoursLayer }
-                ]
-            },
-            {
-                label: '<b>Bike Routes</b>', selectAllCheckbox: false,
-                children: [
-                    { label: createLegendIcon("existing_routes.png", "Existing Routes"), layer: Existing_Routes },
-                    { label: '<span class="legend-proposed-routes">' + createLegendIcon("proposed_routes.png", "Proposed Routes") + '</span>', layer: Proposed_Routes },
-                    { label: createLegendIcon("Warning.svg", "Priority Improvements"), layer: Priority_Improvements },
-                    {
-                        label: '<b>Bike Packing Routes</b>', selectAllCheckbox: false,
-                        children: bikepackingRoutes.map(function(r) {
-                            return { label: createLegendIcon(r.legendIcon, r.legendLabel), layer: r.layer };
-                        })
-                    }
-                ]
-            },
-            {
-                label: '<b>Parks</b>', selectAllCheckbox: false,
-                children: [
-                    { label: '<span class="legend-municipal-parks">' + createLegendIcon("municipal_parks.png", "Municipal Parks") + '</span>', layer: Municipal_Parks },
-                    { label: createLegendIcon("provincial_parks.png", "Provincial Parks"), layer: Provincial_Parks }
-                ]
-            },
-            {
-                label: '<b>Boundaries</b>', selectAllCheckbox: false,
-                children: [
-                    { label: '<span class="legend-municipal-boundaries">' + createLegendIcon("municipal_boundaries.png", "Municipal Boundaries") + '</span>', layer: Municipal_Boundaries },
-                    { label: createLegendIcon("regional_districts.png", "Regional Districts"), layer: Regional_Districts_Boundaries }
-                ]
-            },
-            { label: createLegendIcon("bike_shops.png", "Bike Shops"),       layer: Bike_Shops },
-            { label: createLegendIcon("picnic-2.png", "Recreation Sites"),    layer: Recreation_Sites },
-            { label: createLegendIcon("bc_transit.png", "BC Transit Stops"),  layer: BC_Transit_Stops }
-            // To add a new layer: { label: createLegendIcon("icon.png", "Name"), layer: New_Layer }
-        ]
-    },
+    null,
+    [
+        {
+            label: '<b>Terrain Overlays</b>', selectAllCheckbox: false,
+            children: [
+                { label: createLegendIcon("hillshade.png", "Hillshade"), layer: hillshadeLayer },
+                { label: createLegendIcon("contours.png", "Contours"),   layer: contoursLayer }
+            ]
+        },
+        {
+            label: '<b>Bike Routes</b>', selectAllCheckbox: false,
+            children: [
+                { label: createLegendIcon("existing_routes.png", "Existing Routes"), layer: Existing_Routes },
+                { label: '<span class="legend-proposed-routes">' + createLegendIcon("proposed_routes.png", "Proposed Routes") + '</span>', layer: Proposed_Routes },
+                { label: createLegendIcon("Warning.svg", "Priority Improvements"), layer: Priority_Improvements },
+                {
+                    label: '<b>Bike Packing Routes</b>', selectAllCheckbox: false,
+                    children: bikepackingRoutes.map(function(r) {
+                        return { label: createLegendIcon(r.legendIcon, r.legendLabel), layer: r.layer };
+                    })
+                }
+            ]
+        },
+        {
+            label: '<b>Parks</b>', selectAllCheckbox: false,
+            children: [
+                { label: '<span class="legend-municipal-parks">' + createLegendIcon("municipal_parks.png", "Municipal Parks") + '</span>', layer: Municipal_Parks },
+                { label: createLegendIcon("provincial_parks.png", "Provincial Parks"), layer: Provincial_Parks }
+            ]
+        },
+        {
+            label: '<b>Boundaries</b>', selectAllCheckbox: false,
+            children: [
+                { label: '<span class="legend-municipal-boundaries">' + createLegendIcon("municipal_boundaries.png", "Municipal Boundaries") + '</span>', layer: Municipal_Boundaries },
+                { label: createLegendIcon("regional_districts.png", "Regional Districts"), layer: Regional_Districts_Boundaries }
+            ]
+        },
+        { label: createLegendIcon("bike_shops.png", "Bike Shops"),       layer: Bike_Shops },
+        { label: createLegendIcon("picnic-2.png", "Recreation Sites"),    layer: Recreation_Sites },
+        { label: createLegendIcon("bc_transit.png", "BC Transit Stops"),  layer: BC_Transit_Stops }
+        // To add a new layer: { label: createLegendIcon("icon.png", "Name"), layer: New_Layer }
+    ],
     {
         namedToggle: false, selectorBack: false,
         closedSymbol: '&#8862; &#x1f5c0;', openedSymbol: '&#8863; &#x1f5c1;',
@@ -691,8 +679,7 @@ abstract.onAdd = function() {
             '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;">' +
                 '<img src="images/WKCC.png" alt="WKCC logo" style="width:120px;height:auto;flex-shrink:0;">' +
                 '<div style="text-align:right;font-size:9px;line-height:1.5;color:#555;">' +
-                    'Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors<br>' +
-                    'Basemap: <a href="https://cartodb.com/basemaps/" target="_blank">CartoDB</a> CC BY 3.0 / <a href="https://www.esri.com" target="_blank">Esri</a><br>' +
+                    'Map data &amp; basemap &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors<br>' +
                     'Contours: <a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a><br>' +
                     'Routes &amp; improvements: &copy; 2026 WKCC<br>' +
                     'Bikepacking: &copy; <a href="https://bikepacking.com/west-kootenay/" target="_blank">Moe Nadeau / BikePacking.com</a><br>' +

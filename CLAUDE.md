@@ -12,7 +12,6 @@ A client-side web map of the cycling network in the West Kootenay region of BC. 
 | `style.css` | All CSS |
 | `map.js` | All map logic |
 | `data/*.geojson` | One GeoJSON file per layer |
-| `hillshade_tiles/` | Pre-rendered PNG hillshade tiles (`{z}/{x}/{y}.png`, zoom 8–14) |
 | `markers/` | SVG/PNG point icons |
 | `legend/` | Thumbnail images used in the layer tree control |
 
