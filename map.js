@@ -487,7 +487,7 @@ var LegendContainer = L.Control.extend({
         L.DomEvent.disableClickPropagation(container);
         L.DomEvent.disableScrollPropagation(container);
         container.innerHTML =
-            '<div class="legend-header"><span>Legend</span><span class="legend-toggle">&#9662;</span></div>' +
+            '<div class="legend-header"><span>Menu</span><span class="legend-toggle">&#9662;</span></div>' +
             '<div class="legend-body"></div>';
         return container;
     }
@@ -550,6 +550,33 @@ var legendBodyEl  = document.querySelector('.legend-body');
 var legendToggle  = document.querySelector('.legend-toggle');
 var legendHeader  = document.querySelector('.legend-header');
 
+var filterSectionEl = document.createElement('div');
+filterSectionEl.className = 'filter-section';
+filterSectionEl.innerHTML =
+    '<div class="filter-section-header">&#128269; Route Filters<span class="filter-arrow">&#9662;</span></div>' +
+    '<div class="filter-content collapsed">' +
+        '<div class="filter-group"><label>Route Type:</label>' +
+            '<select id="type-filter"><option value="all">All Types</option></select></div>' +
+        '<div class="filter-group"><label>Surface:</label>' +
+            '<select id="surface-filter"><option value="all">All Surfaces</option></select></div>' +
+        '<div class="filter-group"><label>' +
+            '<input type="checkbox" id="tct-filter"> Trans Canada Trail Only</label></div>' +
+        '<button class="clear-filters" onclick="clearAllFilters()">Clear All Filters</button>' +
+    '</div>';
+legendBodyEl.appendChild(filterSectionEl);
+
+var filterSectionHeader = filterSectionEl.querySelector('.filter-section-header');
+var filterContentEl     = filterSectionEl.querySelector('.filter-content');
+var filterArrowEl       = filterSectionEl.querySelector('.filter-arrow');
+filterArrowEl.style.transform = 'rotate(180deg)';
+
+filterSectionHeader.onclick = function() {
+    var expanding = filterContentEl.classList.contains('collapsed');
+    filterContentEl.classList.toggle('collapsed', !expanding);
+    filterArrowEl.style.transform = expanding ? 'rotate(0deg)' : 'rotate(180deg)';
+    if (expanding) collapseAbstract();
+};
+
 legendBodyEl.appendChild(treeControl.getContainer());
 treeControl.getContainer().classList.add('custom-legend');
 
@@ -601,40 +628,6 @@ function updateZoomRestrictedLayers() {
 setTimeout(updateZoomRestrictedLayers, 100);
 map.on("zoomend", updateZoomRestrictedLayers);
 
-// ── Filter panel ──────────────────────────────────────────────────────
-
-var filterPanel = L.control({ position: 'topleft' });
-filterPanel.onAdd = function() {
-    var div = L.DomUtil.create('div', 'leaflet-control filter-panel');
-    div.innerHTML =
-        '<p class="filter-toggle">&#128269; Route Filters<span class="filter-arrow">&#9662;</span></p>' +
-        '<div class="filter-content collapsed">' +
-            '<div class="filter-group"><label>Route Type:</label>' +
-                '<select id="type-filter"><option value="all">All Types</option></select></div>' +
-            '<div class="filter-group"><label>Surface:</label>' +
-                '<select id="surface-filter"><option value="all">All Surfaces</option></select></div>' +
-            '<div class="filter-group"><label>' +
-                '<input type="checkbox" id="tct-filter"> Trans Canada Trail Only</label></div>' +
-            '<button class="clear-filters" onclick="clearAllFilters()">Clear All Filters</button>' +
-        '</div>';
-
-    var toggle  = div.querySelector('.filter-toggle');
-    var content = div.querySelector('.filter-content');
-    var arrow   = div.querySelector('.filter-arrow');
-    arrow.style.transform = 'rotate(180deg)';
-
-    toggle.onclick = function() {
-        var expanding = content.classList.contains('collapsed');
-        content.classList.toggle('collapsed', !expanding);
-        arrow.style.transform = expanding ? 'rotate(0deg)' : 'rotate(180deg)';
-        if (expanding) collapseAbstract();
-    };
-
-    L.DomEvent.disableClickPropagation(div);
-    L.DomEvent.disableScrollPropagation(div);
-    return div;
-};
-filterPanel.addTo(map);
 
 setTimeout(function() {
     document.getElementById('type-filter').addEventListener('change', function() {
@@ -667,6 +660,7 @@ var abstract = L.control({ position: 'bottomleft' });
 abstract.onAdd = function() {
     var div = L.DomUtil.create('div', 'leaflet-control abstract');
     div.innerHTML =
+        '<div id="abstract-i-btn">&#x2139;</div>' +
         '<p id="abstract-toggle"><b>West Kootenay Cycling Map</b><span id="abstract-arrow">&#9662;</span></p>' +
         '<div id="abstract-content">' +
             '<p>This map shows the extent of the cycling network in the West Kootenays region, including existing ' +
@@ -691,13 +685,21 @@ abstract.onAdd = function() {
     var toggle  = div.querySelector('#abstract-toggle');
     var content = div.querySelector('#abstract-content');
     var arrow   = div.querySelector('#abstract-arrow');
+    var iBtn    = div.querySelector('#abstract-i-btn');
     content.style.display = 'block';
 
     toggle.onclick = function() {
         var expanding = content.classList.contains('collapsed');
         content.classList.toggle('collapsed', !expanding);
         arrow.style.transform = expanding ? 'rotate(0deg)' : 'rotate(180deg)';
+        if (!expanding) div.classList.add('abstract-collapsed');
         if (expanding) collapseFilter();
+    };
+
+    iBtn.onclick = function() {
+        content.classList.remove('collapsed');
+        arrow.style.transform = 'rotate(0deg)';
+        div.classList.remove('abstract-collapsed');
     };
     L.DomEvent.disableClickPropagation(div);
     L.DomEvent.disableScrollPropagation(div);
@@ -706,11 +708,13 @@ abstract.onAdd = function() {
 abstract.addTo(map);
 
 function collapseAbstract() {
-    var content = document.getElementById('abstract-content');
-    var arrow   = document.getElementById('abstract-arrow');
+    var content     = document.getElementById('abstract-content');
+    var arrow       = document.getElementById('abstract-arrow');
+    var abstractDiv = document.querySelector('.leaflet-control.abstract');
     if (content && !content.classList.contains('collapsed')) {
         content.classList.add('collapsed');
-        arrow.style.transform = 'rotate(180deg)';
+        if (arrow) arrow.style.transform = 'rotate(180deg)';
+        if (abstractDiv) abstractDiv.classList.add('abstract-collapsed');
     }
 }
 
