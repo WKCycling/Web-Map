@@ -66,7 +66,7 @@ var hillshadeLayer = L.tileLayer("https://api.maptiler.com/tiles/hillshade/{z}/{
 var contoursLayer = L.vectorGrid.protobuf('https://api.maptiler.com/tiles/contours-v2/{z}/{x}/{y}.pbf?key=MjRuIt3YXiPwNbQiRoht', {
     pane: 'terrainPane',
     vectorTileLayerStyles: { "contour": { color: "#c4d4f2", weight: 0.5 }, "contour_ft": { opacity: 0 }, "high-res": { opacity: 0 } },
-    maxZoom: 14, minZoom: 8,
+    maxZoom: 16, maxNativeZoom: 14, minZoom: 8,
     attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">&copy; MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>'
 });
 
@@ -471,7 +471,7 @@ bikepackingRoutes.forEach(function(route) {
 
 // Add default-visible layers to the map
 [Existing_Routes, Municipal_Parks, Provincial_Parks,
- Municipal_Boundaries, Regional_Districts_Boundaries, Priority_Improvements
+ Municipal_Boundaries, Regional_Districts_Boundaries
 ].forEach(function(l) { l.addTo(map); });
 
 // ── Legend ────────────────────────────────────────────────────────────
@@ -487,7 +487,7 @@ var LegendContainer = L.Control.extend({
         L.DomEvent.disableClickPropagation(container);
         L.DomEvent.disableScrollPropagation(container);
         container.innerHTML =
-            '<div class="legend-header"><span>Menu</span><span class="legend-toggle">&#9662;</span></div>' +
+            '<div class="legend-header"><span class="hamburger-icon">&#9776;</span></div>' +
             '<div class="legend-body"></div>';
         return container;
     }
@@ -547,42 +547,27 @@ var treeControl = L.control.layers.tree(
 ).addTo(map);
 
 var legendBodyEl  = document.querySelector('.legend-body');
-var legendToggle  = document.querySelector('.legend-toggle');
 var legendHeader  = document.querySelector('.legend-header');
 
 var filterSectionEl = document.createElement('div');
 filterSectionEl.className = 'filter-section';
 filterSectionEl.innerHTML =
-    '<div class="filter-section-header">&#128269; Route Filters<span class="filter-arrow">&#9662;</span></div>' +
-    '<div class="filter-content collapsed">' +
-        '<div class="filter-group"><label>Route Type:</label>' +
-            '<select id="type-filter"><option value="all">All Types</option></select></div>' +
-        '<div class="filter-group"><label>Surface:</label>' +
-            '<select id="surface-filter"><option value="all">All Surfaces</option></select></div>' +
-        '<div class="filter-group"><label>' +
-            '<input type="checkbox" id="tct-filter"> Trans Canada Trail Only</label></div>' +
-        '<button class="clear-filters" onclick="clearAllFilters()">Clear All Filters</button>' +
-    '</div>';
+    '<div class="filter-section-header">&#128269; Route Filters</div>' +
+    '<div class="filter-group"><label>Route Type:</label>' +
+        '<select id="type-filter"><option value="all">All Types</option></select></div>' +
+    '<div class="filter-group"><label>Surface:</label>' +
+        '<select id="surface-filter"><option value="all">All Surfaces</option></select></div>' +
+    '<div class="filter-group"><label>' +
+        '<input type="checkbox" id="tct-filter"> Trans Canada Trail Only</label></div>' +
+    '<button class="clear-filters" onclick="clearAllFilters()">Clear All Filters</button>';
 legendBodyEl.appendChild(filterSectionEl);
-
-var filterSectionHeader = filterSectionEl.querySelector('.filter-section-header');
-var filterContentEl     = filterSectionEl.querySelector('.filter-content');
-var filterArrowEl       = filterSectionEl.querySelector('.filter-arrow');
-filterArrowEl.style.transform = 'rotate(180deg)';
-
-filterSectionHeader.onclick = function() {
-    var expanding = filterContentEl.classList.contains('collapsed');
-    filterContentEl.classList.toggle('collapsed', !expanding);
-    filterArrowEl.style.transform = expanding ? 'rotate(0deg)' : 'rotate(180deg)';
-    if (expanding) collapseAbstract();
-};
 
 legendBodyEl.appendChild(treeControl.getContainer());
 treeControl.getContainer().classList.add('custom-legend');
 
 legendHeader.addEventListener('click', function() {
     legendBodyEl.classList.toggle('collapsed');
-    legendToggle.classList.toggle('collapsed');
+    legendHeader.classList.toggle('collapsed');
 });
 
 // ── Zoom-restricted layers ────────────────────────────────────────────
@@ -687,6 +672,8 @@ abstract.onAdd = function() {
     var arrow   = div.querySelector('#abstract-arrow');
     var iBtn    = div.querySelector('#abstract-i-btn');
     content.style.display = 'block';
+    content.classList.add('collapsed');
+    div.classList.add('abstract-collapsed');
 
     toggle.onclick = function() {
         var expanding = content.classList.contains('collapsed');
@@ -718,19 +705,10 @@ function collapseAbstract() {
     }
 }
 
-function collapseFilter() {
-    var content = document.querySelector('.filter-content');
-    var arrow   = document.querySelector('.filter-arrow');
-    if (content && !content.classList.contains('collapsed')) {
-        content.classList.add('collapsed');
-        arrow.style.transform = 'rotate(180deg)';
-    }
-}
-
 function collapseLegend() {
     if (legendBodyEl && !legendBodyEl.classList.contains('collapsed')) {
         legendBodyEl.classList.add('collapsed');
-        legendToggle.classList.add('collapsed');
+        legendHeader.classList.add('collapsed');
     }
 }
 
@@ -739,8 +717,8 @@ function collapseLegend() {
 if (window.innerWidth < 768) {
     if (treeControl && treeControl.collapse) treeControl.collapse();
     legendBodyEl.classList.add('collapsed');
-    legendToggle.classList.add('collapsed');
+    legendHeader.classList.add('collapsed');
     setTimeout(collapseAbstract, 200);
 }
 
-map.on("click", function() { resetHighlightedRoute(); collapseFilter(); collapseLegend(); collapseAbstract(); });
+map.on("click", function() { resetHighlightedRoute(); collapseLegend(); collapseAbstract(); });
