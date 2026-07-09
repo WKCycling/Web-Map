@@ -6,7 +6,7 @@
 2. Clear out any work not committed from last time: git reset HEAD --hard
 3. If you are working from the master (or main as per config), then 4+5; if continuing work on a branch, then 6
 4. Reset things to master/main: git checkout master/main && git pull origin master/main
-5. Create a new feature branch for what you're going to work on: git checkout -b feature/my-feature-name-here
+5. Create a new feature branch for what you're going to work on
 6. Confirm you are in the desired branch. If not: git checkout -b branch-name origin/branch-name 
 7. Add your work, committing as you go
 8. Push to GitHub repo
@@ -48,7 +48,6 @@ index.html              # HTML skeleton — CDN links + <div id="map">
 style.css               # All CSS (controls, popups, legend, responsive breakpoints)
 map.js                  # All map logic (layers, filters, legend, panels)
 data/                   # GeoJSON datasets (one file per layer)
-hillshade_tiles/        # Pre-rendered hillshade PNGs, zoom levels 8–14 ({z}/{x}/{y}.png)
 markers/                # SVG/PNG icons for point features
 legend/                 # Thumbnail images used inside the layer tree control
 images/                 # WKCC logo
@@ -74,9 +73,8 @@ There is no tile server — polygons and lines are rendered directly by Leaflet.
 - **Esri World Imagery** — satellite/aerial imagery
 
 ### Terrain Overlays
-- **Hillshade** — pre-rendered PNG tiles stored locally in `hillshade_tiles/` (zoom 8–14, opacity 0.7)
+- **Hillshade** — raster tiles from MapTiler (`hillshade`), opacity 0.7
 - **Contours** — vector tiles from MapTiler (`contours-v2`), styled as thin blue lines
-- **Missing Files** There are some missing PNG tiles in `hillshade_tiles/` which produce silent 404s when called
 
 ### Bike Routes
 | Layer | File | Style | Notes |
