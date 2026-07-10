@@ -68,9 +68,8 @@ images/                 # WKCC logo
 All spatial data is loaded at runtime via `$.getJSON()` from local GeoJSON files. 
 There is no tile server — polygons and lines are rendered directly by Leaflet.
 
-### Basemaps (tile layers — mutually exclusive)
-- **CartoDB Light** — default, clean street basemap
-- **Esri World Imagery** — satellite/aerial imagery
+### Basemap (tile layer)
+- **OpenStreetMap** — standard OSM raster tiles (`{s}.tile.openstreetmap.org`)
 
 ### Terrain Overlays
 - **Hillshade** — raster tiles from MapTiler (`hillshade`), opacity 0.7
@@ -129,7 +128,7 @@ Leaflet custom panes control draw order:
 ### Route Highlighting
 Clicking an Existing Route, Proposed Route, or Priority Improvement highlights it in yellow and opens a popup at the click location. Clicking the map background resets the highlight.
 
-### Route Filters (top-left panel)
+### Route Filters (inside Menu panel)
 Filters apply to the **Existing Routes** layer only. Available filters:
 - **Route Type** — dropdown populated dynamically from unique `Type` values in the GeoJSON
 - **Surface** — dropdown populated dynamically from unique `Surface` values
@@ -141,9 +140,8 @@ Non-matching routes are dimmed (opacity 0.4) rather than removed, so spatial con
 Double-clicking anywhere on the map opens a popup showing the latitude and longitude of that point, useful for submitting location-specific feedback.
 
 ### Map Controls
-- **Layer tree / Legend** (top-right) — hierarchical toggle for all layers, with legend thumbnails; collapses on mobile by default
-- **Route Filters** (top-left) — collapsible filter panel
-- **Abstract** (bottom-left) — project description, feedback link, WKCC logo; expands on desktop, collapsed on mobile
+- **Menu** (top-right, ☰) — route filters block + hierarchical layer toggle with legend thumbnails; collapses on mobile by default
+- **Abstract** (bottom-left, ℹ) — project description, feedback link, WKCC logo; starts collapsed, click ℹ to expand
 - **Scale bar** (bottom-right) — metric only
 - **Locate** (bottom-right) — flies to the user's GPS position
 
@@ -201,6 +199,184 @@ The loading, styling, popup, and legend entry are all handled automatically by t
 | Existing/Proposed Routes, Priority Improvements | © 2025 West Kootenay Cycling Coalition and Contributors |
 | Bikepacking routes | © Moe Nadeau / BikePacking.com |
 | Parks, Boundaries, Recreation Sites, BC Transit | © Province of British Columbia — [Open Government Licence](https://www2.gov.bc.ca/gov/content/data/policy-standards/data-policies/open-data/open-government-licence-bc) |
-| CartoDB basemap tiles | © CartoDB CC BY 3.0 / © OpenStreetMap ODbL |
-| Esri imagery tiles | © Esri and contributors |
+| OpenStreetMap basemap tiles | © OpenStreetMap contributors ODbL |
+| Hillshade raster tiles | © MapTiler |
 | Contour vector tiles | © MapTiler / © OpenStreetMap contributors |
+
+---
+
+## Data Dictionary
+
+Details of every GeoJSON file in `data/`. Internal/system fields (`fid`, `objectid`, `geometry`, `path`, `qc_id`) are omitted unless referenced in popups.
+
+---
+
+### Existing_Routes.geojson
+
+Geometry: **MultiLineString** | Features: **84**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `Name` | string | Route segment name | `"Shared Shoulder"` |
+| `Type` | string | Classification of cycling infrastructure | `Dedicated Cycling Route`, `Dedicated Lane`, `Mixed Use`, `Multi Use`, `Multiuse Path`, `Multiuse Trail`, `Shared Road`, `Shared Road/Single Track`, `Single Track Trail` |
+| `Surface` | string | Riding surface | `Paved`, `Aggregate`, `Natural`, `Mixed`, `Dirt/Aggregate` |
+| `Tenure` | string | Network ownership / designation | `Municipal Network`, `Trans Canada Trail`, `BC Rail Trail`, `South Kootenay Green Link`, `Rural`, `Local Road` |
+| `Community` | string | Municipality the segment is within | `Castlegar`, `Nelson`, `Trail`, … |
+| `Shape_length` | number | Approximate segment length in km | `0.6` |
+| `Trans_Canada_Trail` | boolean | Whether the segment is part of the TCT | `true` / `false` |
+| `Source` | string (URL) | Origin document or dataset | URL to municipal OCP or active transport plan |
+| `Notes` | string | Free-text notes | nullable |
+| `Owner` | string | Responsible authority | nullable |
+
+---
+
+### Proposed_Routes.geojson
+
+Geometry: **MultiLineString** | Features: **61**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `Name` | string | Route name | nullable |
+| `Network` | string | Proposed network designation | `Municipal Network`, `Municipal`, `South Kootenay Green Link`, `Castlegar - Nelson Active Transportation Corridor` |
+| `Municipality` | string | Jurisdiction proposing the route | `Trail`, `Castlegar`, … |
+| `Source` | string (URL) | Source plan document | URL to active transport plan |
+| `type` | string | Infrastructure type (lower-case; may be null) | nullable |
+| `surface` | string | Surface type (lower-case; may be null) | nullable |
+
+---
+
+### Priority_Improvements.geojson
+
+Geometry: **Point** | Features: **4**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `Name` | string | Location or project name | `"Taghum Bridge"` |
+| `Description` | string | What the improvement involves | Free text |
+| `Priority` | string | Urgency rating | `High` |
+| `URL` | string (URL) | Reference link | `http://taghumbridge.org` |
+| `Comment` | string | Additional notes | nullable |
+
+---
+
+### Bikepacking routes
+
+All five routes share the same schema. Files: `Frog_Peak_Loop.geojson`, `Kootenay_Confluence.geojson`, `Santa_Rosa_Valleys_and_Vistas.geojson`, `Bonnington_Scrambler.geojson`, `Log_Jam_Loop.geojson`
+
+Geometry: **MultiLineString** | Features: **1 per file**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `name` | string | Route display name | `"Frog Peak Loop"` |
+| `Length` | number | Total route length in km | `107.0` |
+| `Source` | string (URL) | BikePacking.com route page | `https://bikepacking.com/routes/…` |
+
+---
+
+### Municipal_Parks.geojson
+
+Geometry: **MultiPolygon** | Features: **132**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `park_name` | string | Park name (used for tooltip/popup) | `"Burns Park"` |
+| `park_type` | string | Classification | `Local` |
+| `prime_use` | string | Primary land use | `Park` |
+| `muni` | string | Municipality | `Creston`, `Nelson`, … |
+| `reg_dist` | string | Regional district | `Central Kootenay` |
+| `area_sqm` | number | Park area in square metres | |
+| `street_nm` | string | Adjacent street | `"Elm St"` |
+| `url` | string (URL) | Municipal park page | nullable |
+| `when_updtd` | string | Last update date | |
+
+---
+
+### Provincial_Parks.geojson
+
+Geometry: **MultiPolygon** | Features: **50**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `park_name` | string | Park name | `"Kettle River Recreation Area"` |
+| `prot_code` | string | BC protection designation code | `PP` (Provincial Park), `RC` (Recreation Area), `OI` (Other Interest) |
+| `admin_area` | number | BC Parks admin area ID | |
+
+---
+
+### Municipal_Boundaries.geojson
+
+Geometry: **MultiPolygon** | Features: **17**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `admin_area_name` | string | Official municipality name | `"City of Castlegar"`, `"Town of Creston"` |
+| `feature_area_sqm` | number | Boundary area in square metres | |
+| `feature_length_m` | number | Boundary perimeter in metres | |
+| `when_updated` | string | Last update date | |
+| `website_url` | string (URL) | Municipal website | nullable |
+
+---
+
+### Regional_Districts_Boundaries.geojson
+
+Geometry: **MultiPolygon** | Features: **2**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `Name` | string | Regional district name | `"Regional District of Central Kootenay"` |
+| `shape_area` | number | Area in square metres | |
+| `shape_length` | number | Perimeter in metres | |
+
+---
+
+### Bike_Shops.geojson
+
+Geometry: **Point** | Features: **11**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `Name` | string | Shop name | `"The Sacred Ride"` |
+| `StreetAddress` | string | Street address | `"213 Baker St."` |
+| `City` | string | City | `Nelson` |
+| `Province` | string | Province code | `BC` |
+| `PostalCode` | string | Postal code | `V1L 4H4` |
+| `PhoneNumber` | string | Phone number | `(250) 354-3831` |
+| `URL` | string (URL) | Shop website | `https://www.sacredride.ca` |
+
+---
+
+### Recreation_Sites.geojson
+
+Geometry: **Point** | Features: **220**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `project_name` | string | Site name | `"Erie Creek"` |
+| `num_camp_sites` | number | Number of campsites | `4` |
+| `project_description` | string | Site description | Free text |
+
+---
+
+### BC_Transit_Stops.geojson
+
+Geometry: **Point** | Features: **655**
+
+| Field | Type | Description | Example values |
+|---|---|---|---|
+| `stop_code` | number | BC Transit stop identifier | `162013` |
+| `stop_name` | string | Stop name | `"Library"` |
+| `latitude` | number | Stop latitude | `49.08957` |
+| `longitude` | number | Stop longitude | `-116.50586` |
+| `layer` | string | Transit service area | `WestKootenay_stops`, `CrestonValley_stops` |
+| `Schedule` | string | Schedule reference | nullable |
+
+---
+
+### Not currently loaded
+
+These files exist in `data/` but are not rendered on the map:
+
+| File | Geometry | Features | Notes |
+|---|---|---|---|
+| `Cities_and_Towns.geojson` | Point | 7 | Named cities/towns with population (`NAME`, `CITY_TYPE`, `POP_2000`) |
+| `Villages.geojson` | Point | 13 | Unchartered villages with population (`NAME`, `CITY_TYPE`, `POP_2000`) |
